@@ -17,6 +17,7 @@ import {
   matches,
   running,
   wait,
+  inScope,
   workspacePicker,
   sessionCard,
   boot,
@@ -38,13 +39,11 @@ const priority = (r) =>
   ["waiting", "running", "done", "history"].indexOf(phase(r));
 const color = ["var(--warn)", "var(--ok)", "var(--accent)", "var(--muted)"];
 const label = (r) =>
-  r.project ||
+  (r.source ? r.source + t(" · 未关联", " · Unlinked") : r.project) ||
   (r.detail ? t("本地导入", "Local import") : t("未归组", "Unassigned"));
 function overview() {
   const all = rows().filter(
-    (r) =>
-      (!S.workspace || r.workspaceId === S.workspace) &&
-      (!S.project || r.projectId === S.project),
+    (r) => inScope(r) && (!S.project || r.projectId === S.project),
   );
   const projects = new Set(all.map((r) => r.projectId));
   const categories = [
@@ -68,10 +67,11 @@ function overview() {
     visible = items.slice(p * size, (p + 1) * size);
   const groupTitle = S.project
     ? label(all[0] || {})
-    : S.spaces.find((w) => w.id === S.workspace)?.name || "Orca";
+    : S.spaces.find((w) => w.id === S.workspace)?.name ||
+      (S.workspace && all[0] ? label(all[0]) : "Orca");
   let body;
   if (projectMode)
-    body = `<div class="list wide">${visible.map((g) => btn("project", `<strong>${esc(label(g[0]))}</strong><span class="tag">${g.length} ›</span><small>${new Set(g.map((r) => r.workspaceId)).size} ${t("工作区", "workspaces")} · ${g.filter(running).length} ${t("活跃", "active")}</small>${g.some(wait) ? '<span class="warning">' + t("待确认", "Waiting") + "</span>" : "<small>" + fmt(total(g, "tokens")) + " tok</small>"}`, g[0].projectId, null, "item")).join("")}</div>`;
+    body = `<div class="list wide">${visible.map((g) => btn("project", `<strong>${esc(label(g[0]))}</strong><span class="tag">${g.length} ›</span><small>${g[0].bucket ? t("历史记录", "History") : new Set(g.map((r) => r.workspaceId)).size + t(" 个工作区", " workspaces")} · ${g.filter(running).length} ${t("活跃", "active")}</small>${g.some(wait) ? '<span class="warning">' + t("待确认", "Waiting") + "</span>" : "<small>" + fmt(total(g, "tokens")) + " tok</small>"}`, g[0].projectId, null, "item")).join("")}</div>`;
   else if (tab === "network")
     body = `<div class="tree"><div class="lead">${esc(groupTitle)}</div>${visible.map((r) => `<div class="branch ${running(r) ? "active" : ""}">${sessionCard(r)}</div>`).join("")}</div><small>${t("连线表示项目归属。打开会话查看活动和有记录的委派。", "Lines show membership. Open a session for activity and recorded delegations.")}</small>`;
   else {
@@ -93,7 +93,12 @@ function overview() {
   const pending = S.spaces.filter((w) => !w.scanned).length;
   return `<div class="bar">${S.project ? btn("home", "‹ " + t("所有项目", "All projects")) : ""}${workspacePicker()}</div>
  ${stats([
-   [projects.size, t("项目", "Projects")],
+   [
+     projects.size,
+     all.some((r) => r.bucket || !r.workspaceId)
+       ? t("分组", "Groups")
+       : t("项目", "Projects"),
+   ],
    [all.filter((x) => x.live).length, t("在线成员", "Live agents")],
    [all.filter(wait).length, t("待确认", "Waiting")],
    [all.length, t("会话", "Sessions")],

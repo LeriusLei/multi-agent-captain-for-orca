@@ -1,48 +1,39 @@
-# Multi-Agent Captain for Orca · 多智能体洞察
+[![English](images/en-active.svg)](README.md) [![简体中文](images/zh.svg)](README.zh-CN.md)
 
-A live, bilingual team dashboard for Orca Desktop. It groups terminals and past sessions by workspace and project. A project connects its members without claiming that one agent created the others.
+# Multi-Agent Captain for Orca
 
-**用法**　先看哪些成员待确认或正在执行，点击状态过滤，再打开项目和会话。关系图每页显示 5 名成员。时间线展示可见记录的首末时间，可能包含等待。点击右上角的 **EN / 中文** 切换语言。
+![Multi-Agent Captain for Orca](images/banner.jpg)
 
-- **Overview** · No conversation is selected on startup. Waiting agents come first. Switch from project cards to conversations, select a workspace, or search for a title, branch, agent or session ID.
-- **Network and timeline** · Connections show project membership. A short tick marks a single observation. Activity intervals include gaps and do not measure utilized CPU time.
-- **Session detail** · Follow changes observed while the panel is open. Choose **Read this session** or open a local transcript to see explicit delegation tool calls. Returning from a tool does not certify successful completion of the delegated task. Search and page through large groups of calls.
-- **Scope** · Orca does not expose every operating-system process, subagent transcript or parent link. The plugin never assigns a synthetic lead. A conversation title appears only in a session list or detail.
+**Which agent is waiting for you?** Filter to **Waiting**, open the project and see the next task to review. Keep the rest of the team visible as statuses change.
 
-## Install · 安装
+**[Download v1.1.0](https://github.com/LeriusLei/multi-agent-captain-for-orca/releases/latest)** · Screenshots show sample data.
 
-Requires **Orca Desktop 1.4.299+** with plugins enabled. This package ships its HTML, CSS and ES modules directly. No npm install or model key is needed.
+![Checkout agents with a waiting reviewer at the top](preview.png)
 
-在 Orca 桌面版的插件设置中从 GitHub 仓库安装，或使用以下命令。安装前请核对 Orca 展示的权限并自行确认，启用后在侧栏打开插件。
+### Follow several agents from one sidebar
 
-```sh
-orca plugin install LeriusLei/multi-agent-captain-for-orca
+- **Start with blockers.** Switch between projects and conversations, search by task and filter to agents that need a decision.
+- **Keep large teams readable.** Browse five members at a time. Open a session to inspect its status history and available token counts.
+- **Check what ran together.** Compare activity intervals in **Timeline**. Open a local trace to inspect recorded delegation calls.
+
+![English timeline of five checkout agents](images/timeline.png)
+
+Lines in the project view show membership. A timeline includes idle gaps. A handoff appears in session details only when the record contains a delegation call.
+
+## Install
+
+In Orca Desktop 1.4.299 or later, open **Settings → Plugins** and add this GitHub repository. Review the permissions, then open **Workspaces → Multi-Agent Captain** in the right sidebar. Use the top-right language button for English or Chinese.
+
+```text
+https://github.com/LeriusLei/multi-agent-captain-for-orca
 ```
 
-The CLI may return an approval request. Review the capabilities and use the confirmation shown by your own installation. You can also install an unpacked checkout with `orca plugin install .`. This repository targets desktop frames, including their local module loading.
+**Missing a project?** Sessions without a workspace are grouped by agent. Choose **Find unlinked projects → Match folders** to match local Codex session headers to folders. Clear the matches at any time.
 
-<img src="preview.png" alt="Synthetic sidebar example" width="365">
+**Privacy** · The worker runs with your account’s permissions and reads workspace, agent and session summaries. **Read this session** opens a matching local log and displays excerpts. The plugin makes no model calls and uploads no logs. Check visible text before sharing.
 
-*Illustration from the automated HTML panel test with synthetic data.*
+[Download ZIP](https://github.com/LeriusLei/multi-agent-captain-for-orca/releases/download/v1.1.0/multi-agent-captain-for-orca-1.1.0.zip) · [Usage guide and data limits](GUIDE.md)
 
-## Data and privacy · 数据边界
+---
 
-- The trusted Node worker runs with your account's access. It requests workspace, agent and history read permissions and private preference storage. The [Orca host API](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-host-api.md) provides live status and up to 200 history summaries per query. Select one workspace to narrow a truncated list. Remote history, hidden context and most subagent transcripts are unavailable.
-- The dashboard refreshes on host events and about every 6.5 seconds. Other workspaces are scanned in batches. History is cached for 15 seconds. Refresh forces a new query. Titles can include parts of prompts.
-- **Read this session** is an explicit, temporary local-file action. For a listed local Codex or Claude session with a UUID, the worker looks for a matching rollout under `~/.codex/sessions` near the recorded creation date, or an exact session filename under `~/.claude/projects`. It verifies the ID before returning excerpts and summary data to this plugin. Stop reading or return to the list to discard local details. Custom roots and WSL paths may need a manual import.
-- **Open local logs** accepts uncompressed JSON / JSONL, including supported Codex, Claude, DSH events and Captain trace fields. Up to 12 files, each at most 32 MiB and 60,000 events. Only the visible panel processes manual imports. Excerpts are limited to 3,000 characters and can be shortened to fit the bridge. Oversized detail responses require manual import. Close the panel or use **Clear imports** to discard imports.
-- 只在可信设备安装。标题、消息片段、工具和文件名可能含有隐私。汇总默认来自宿主。点击读取单个会话后才会尝试匹配本机日志。插件不发送模型请求，不上传日志，不控制终端，不更改历史会话。语言和显示偏好保存在插件自己的存储区。
-
-## Verify
-
-```sh
-orca plugin validate . --json
-orca plugin test . --json
-orca plugin check . --json
-node --test analysis.spec.mjs
-python ui_test.py
-```
-
-The worker tests use Orca's official mock host. Parser tests use Node 22+ and synthetic data. The optional HTML test needs Python 3.11+, Playwright and installed Chrome. Set `BROWSER_CHANNEL=chromium` to use Playwright's installed Chromium. It covers 128 members, simulated status updates, language changes, imports, malformed files and narrow layouts. The tests do not approve the plugin on your account.
-
-Licensed under [GPLv3](LICENSE). Independent community project. See the [Orca authoring guide](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md) for the separate directory listing process.
+[GPLv3](LICENSE) · [Orca Context](https://github.com/LeriusLei/orca-context) · [DSH edition](https://github.com/LeriusLei/multi-agent-captain)

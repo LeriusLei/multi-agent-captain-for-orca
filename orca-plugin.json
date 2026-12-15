@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "multi-agent-captain",
   "name": "Multi-Agent Captain",
-  "description": "Live workflow, handoffs and team health across Orca workspaces. Inspect a session without leaving the sidebar.",
-  "version": "1.0.0",
+  "description": "See which agents need you. Filter by status, follow work across projects and inspect recorded handoffs.",
+  "version": "1.1.0",
   "engines": {
     "orca": ">=1.4.299"
   },
@@ -33,6 +33,27 @@
     },
     {
       "kind": "storage:own"
+    }
+  ],
+  "author": {
+    "name": "LeriusLei",
+    "url": "https://github.com/LeriusLei"
+  },
+  "repository": "https://github.com/LeriusLei/multi-agent-captain-for-orca",
+  "license": "GPL-3.0-only",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.jpg",
+    "alt": "Multi-Agent Captain with a fleet of paper boats"
+  },
+  "screenshots": [
+    {
+      "path": "preview.png",
+      "alt": "A waiting agent and live project members in the Checkout workspace"
+    },
+    {
+      "path": "images/timeline.png",
+      "alt": "Activity timeline for a sample checkout team"
     }
   ]
 }
