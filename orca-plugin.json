@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 2,
+  "id": "multi-agent-captain",
+  "name": "Multi-Agent Captain",
+  "description": "Live workflow, handoffs and team health across Orca workspaces. Inspect a session without leaving the sidebar.",
+  "version": "1.0.0",
+  "engines": {
+    "orca": ">=1.4.299"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "captain",
+        "title": "Multi-Agent Captain",
+        "icon": "activity",
+        "entry": "panel.html",
+        "whenHidden": "close"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "history:read"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ]
+}
